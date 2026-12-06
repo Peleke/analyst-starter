@@ -8,6 +8,7 @@
     "apps/*"
   ],
   "scripts": {
+    "demo:e0": "bun scripts/demo-e0.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
