@@ -1,0 +1,38 @@
+import { describe, expect, test } from "bun:test";
+import { AskInput, AskOutput, canonicalJson, sha256 } from "@analyst/core";
+import fixture from "../fixtures/mrr-by-tier.json" with { type: "json" };
+
+describe("contract", () => {
+  test("fixture output survives a JSON round trip through the contract", () => {
+    const parsed = AskOutput.parse(fixture.response);
+    const again = AskOutput.parse(JSON.parse(JSON.stringify(parsed)));
+    expect(again).toEqual(parsed);
+    expect(canonicalJson(again)).toBe(canonicalJson(fixture.response));
+  });
+
+  test("input round trip keeps every field", () => {
+    const input = { question: "What was MRR by tier last month?", workspace: "demo", chart: "line" as const };
+    expect(AskInput.parse(JSON.parse(JSON.stringify(input)))).toEqual(input);
+  });
+
+  test("invalid inputs are rejected", () => {
+    for (const bad of [{}, { question: "" }, { question: "q", chart: "pie" }, { question: 42 }, { question: "q", workspace: "" }]) {
+      expect(AskInput.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  test("freshness must be an ISO 8601 datetime", () => {
+    expect(AskOutput.safeParse({ ...fixture.response, freshness: "last Tuesday" }).success).toBe(false);
+  });
+
+  test("canonical JSON ignores key order", () => {
+    expect(canonicalJson({ b: 1, a: { d: 2, c: [{ f: 1, e: 2 }] } })).toBe(
+      canonicalJson({ a: { c: [{ e: 2, f: 1 }], d: 2 }, b: 1 }),
+    );
+    expect(sha256("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  });
+
+  test("the fixture is labelled synthetic", () => {
+    expect(fixture._synthetic).toMatch(/^SYNTHETIC/);
+  });
+});
