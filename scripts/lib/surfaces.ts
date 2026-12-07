@@ -1,5 +1,5 @@
 // Sends one `ask` through each surface and returns the JSON payload it produced.
-// Used by the tests.
+// Used by `bun run demo:e9` and by the tests.
 import { callJson, inProcessClient } from "@analyst/mcp";
 import { createApp } from "@analyst/api";
 
