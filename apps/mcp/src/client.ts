@@ -1,14 +1,19 @@
 import { Client, InMemoryTransport, StreamableHTTPClientTransport, type FetchLike } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import type { AskHandler } from "@analyst/core";
+import { devCaller, type AskHandler, type Caller } from "@analyst/core";
 import { createServer } from "./server.ts";
 
 const clientInfo = { name: "analyst-starter-client", version: "0.0.0" };
 
-/** An MCP client wired to an in-process server through the SDK's linked in-memory transport pair (no process, no socket). */
-export async function inProcessClient(options: { handler?: AskHandler } = {}): Promise<Client> {
+/**
+ * An MCP client wired to an in-process server through the SDK's linked in-memory
+ * transport pair (no process, no socket). The server runs as `caller`: the local
+ * dev caller unless another is given.
+ */
+export async function inProcessClient(options: { handler?: AskHandler; caller?: Caller } = {}): Promise<Client> {
+  const { handler, caller = devCaller } = options;
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await createServer(options).connect(serverSide);
+  await createServer({ handler, caller }).connect(serverSide);
   const client = new Client(clientInfo);
   await client.connect(clientSide);
   return client;

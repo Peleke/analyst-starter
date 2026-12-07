@@ -1,6 +1,7 @@
 // MCP over Streamable HTTP, stateless, mounted on Bun at /mcp.
 //
-// No auth yet: anyone who can reach the port can call `ask`. The bearer check arrives in a later step.
+// No auth yet: anyone who can reach the port can call `ask`, and every request runs as the local
+// dev caller. The next step puts a bearer check in front and takes the caller from the token.
 // In front of the SDK's handler: the path, then the Host and Origin guards. The handler checks neither
 // header itself; on a localhost bind the Host check is what stops DNS rebinding.
 import {
@@ -10,6 +11,7 @@ import {
   localhostAllowedOrigins,
   originValidationResponse,
 } from "@modelcontextprotocol/server";
+import { devCaller } from "@analyst/core";
 import { createServer } from "./server.ts";
 
 export const MCP_PATH = "/mcp";
@@ -23,7 +25,7 @@ export const MCP_PATH = "/mcp";
  * a call. The SDK would switch a reply to an SSE stream only if it did.
  */
 export function createHttpHandler() {
-  return createMcpHandler(() => createServer());
+  return createMcpHandler(() => createServer({ caller: devCaller }));
 }
 
 /** Path, then Host and Origin, then MCP. */

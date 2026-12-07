@@ -1,6 +1,7 @@
 // Every call runs as a caller, and is answered only from the caller's workspaces.
-import { describe, expect, test } from "bun:test";
-import { ContractRefusal, devCaller, workspaceFor, type ContractError } from "@analyst/core";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { ContractRefusal, devCaller, runAsk, stubHandler, workspaceFor, type ContractError } from "@analyst/core";
+import { callJson, inProcessClient } from "@analyst/mcp";
 
 const question = "What was MRR by tier last month?";
 const userA = { id: "user-a", workspaces: ["workspace-a"] };
@@ -42,5 +43,40 @@ describe("a caller's workspaces (core)", () => {
   test("the local dev caller holds the demo workspace only", () => {
     expect(workspaceFor({ question }, devCaller)).toBe("demo");
     expect(refusal(() => workspaceFor({ question, workspace: "workspace-a" }, devCaller))?.error.code).toBe("forbidden");
+  });
+});
+
+describe("runAsk answers as the caller (core)", () => {
+  test("a workspace the caller doesn't hold comes back as the forbidden contract error", async () => {
+    const r = await runAsk({ question, workspace: "workspace-b" }, userA, stubHandler);
+    expect(r).toEqual({
+      ok: false,
+      error: {
+        error: {
+          code: "forbidden",
+          message: "Caller user-a does not hold workspace workspace-b.",
+          issues: [{ path: "workspace", message: "Not one of the caller's workspaces." }],
+        },
+      },
+    });
+  });
+});
+
+describe("the MCP server answers as the caller its transport gives it", () => {
+  let asA: Awaited<ReturnType<typeof inProcessClient>>;
+  beforeAll(async () => {
+    asA = await inProcessClient({ caller: userA });
+  });
+  afterAll(async () => {
+    await asA.close();
+  });
+
+  test("user A asking about workspace A is answered", async () => {
+    expect((await callJson(asA, "ask", { question, workspace: "workspace-a" })).ok).toBe(true);
+  });
+
+  test("user A asking about workspace B gets forbidden", async () => {
+    const r = await callJson(asA, "ask", { question, workspace: "workspace-b" });
+    expect([r.ok, (r.payload as ContractError).error.code]).toEqual([false, "forbidden"]);
   });
 });
