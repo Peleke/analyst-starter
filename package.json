@@ -8,12 +8,14 @@
     "apps/*"
   ],
   "scripts": {
+    "mcp": "bun apps/mcp/src/stdio.ts",
     "demo:e0": "bun scripts/demo-e0.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
   "devDependencies": {
     "@analyst/core": "workspace:*",
+    "@analyst/mcp": "workspace:*",
     "@types/bun": "^1.4.5",
     "typescript": "^5"
   },

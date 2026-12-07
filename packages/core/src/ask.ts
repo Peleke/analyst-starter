@@ -14,36 +14,43 @@ export interface Hop {
   readonly ms: number;
 }
 
-/**
- * The single entry point every surface calls. Validation lives here, so a bad
- * input is rejected with the same payload whichever surface it came through.
- */
-export async function runAsk(
-  raw: unknown,
-  handler: AskHandler,
-  onHop: (hop: Hop) => void = () => {},
-): Promise<AskResult> {
+/** A stopwatch that reports the time since its last lap as one named hop. */
+function stopwatch(onHop: (hop: Hop) => void) {
   let t = performance.now();
-  const hop = (name: string) => {
+  return (name: string) => {
     const now = performance.now();
     onHop({ name, ms: now - t });
     t = now;
   };
+}
 
+/**
+ * Validates raw input against the contract, then answers it. A surface that
+ * receives unvalidated input calls this. The MCP server calls `answer` instead:
+ * the MCP SDK has already validated the input against the same schema
+ * (`AskInput`) before its tool handler runs.
+ */
+export async function runAsk(raw: unknown, handler: AskHandler, onHop: (hop: Hop) => void = () => {}): Promise<AskResult> {
+  const lap = stopwatch(onHop);
   const parsed = AskInput.safeParse(raw);
-  hop("validate input (contract)");
+  lap("validate input (contract)");
   if (!parsed.success) return { ok: false, error: invalidInput(parsed.error.issues) };
+  return answer(parsed.data, handler, onHop);
+}
 
+/** Answers input that is already valid: runs the handler and checks its output against the contract. */
+export async function answer(input: AskInput, handler: AskHandler, onHop: (hop: Hop) => void = () => {}): Promise<AskResult> {
+  const lap = stopwatch(onHop);
   let produced: unknown;
   try {
-    produced = await handler.ask(parsed.data);
+    produced = await handler.ask(input);
   } catch (err) {
     return { ok: false, error: internalError(err instanceof Error ? err.message : String(err)) };
   }
-  hop(`handler: ${handler.name}`);
+  lap(`handler: ${handler.name}`);
 
   const out = AskOutput.safeParse(produced);
-  hop("validate output (contract)");
+  lap("validate output (contract)");
   if (!out.success) return { ok: false, error: internalError("Handler output does not match the contract.") };
   return { ok: true, output: out.data };
 }

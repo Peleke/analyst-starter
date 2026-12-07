@@ -6,8 +6,17 @@
       "name": "analyst-starter",
       "devDependencies": {
         "@analyst/core": "workspace:*",
+        "@analyst/mcp": "workspace:*",
         "@types/bun": "^1.4.5",
         "typescript": "^5",
+      },
+    },
+    "apps/mcp": {
+      "name": "@analyst/mcp",
+      "version": "0.0.0",
+      "dependencies": {
+        "@analyst/core": "workspace:*",
+        "@modelcontextprotocol/server": "^2.4.0",
       },
     },
     "packages/core": {
@@ -20,6 +29,12 @@
   },
   "packages": {
     "@analyst/core": ["@analyst/core@workspace:packages/core"],
+
+    "@analyst/mcp": ["@analyst/mcp@workspace:apps/mcp"],
+
+    "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
+
+    "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 

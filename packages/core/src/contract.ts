@@ -1,4 +1,4 @@
-import * as z from "zod";
+import * as z from "zod/v4";
 
 /**
  * The contract. Every surface (CLI, MCP, HTTP) is derived from this file.
