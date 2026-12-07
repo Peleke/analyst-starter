@@ -2,6 +2,8 @@ import * as z from "zod/v4";
 
 /**
  * The contract. Every surface (CLI, MCP, HTTP) is derived from this file.
+ * Add a capability here and each surface must expose it; expose something
+ * that isn't here and that surface's file in `tests/capabilities/` fails.
  */
 
 export const ChartKind = z.enum(["bar", "line", "none"]);
@@ -45,10 +47,21 @@ export const capabilities = {
 export type CapabilityName = keyof typeof capabilities;
 export const capabilityNames = Object.keys(capabilities) as CapabilityName[];
 
+/**
+ * Who is asking. Every call runs as a caller, never as a service account:
+ * the handler answers only from the caller's workspaces. Surfaces build the
+ * caller (MCP from the request's auth); it is not part of the tool's input.
+ */
+export const Caller = z.object({
+  id: z.string().min(1),
+  workspaces: z.array(z.string().min(1)),
+});
+export type Caller = z.infer<typeof Caller>;
+
 /** One error shape for every surface. */
 export const ContractError = z.object({
   error: z.object({
-    code: z.enum(["invalid_input", "internal_error"]),
+    code: z.enum(["invalid_input", "forbidden", "internal_error"]),
     message: z.string(),
     issues: z.array(z.object({ path: z.string(), message: z.string() })),
   }),

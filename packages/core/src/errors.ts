@@ -24,3 +24,16 @@ export function invalidInput(issues: ReadonlyArray<SchemaIssue>): ContractError 
 export function internalError(message: string): ContractError {
   return { error: { code: "internal_error", message, issues: [] } };
 }
+
+export function forbidden(message: string): ContractError {
+  return {
+    error: { code: "forbidden", message, issues: [{ path: "workspace", message: "Not one of the caller's workspaces." }] },
+  };
+}
+
+/** Thrown by a handler to refuse a call with a contract error; runAsk returns its payload as is. */
+export class ContractRefusal extends Error {
+  constructor(readonly payload: ContractError) {
+    super(payload.error.message);
+  }
+}
