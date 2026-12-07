@@ -8,7 +8,7 @@ import { inProcessClient } from "@analyst/mcp";
 
 /** The stub, wrapped to record every input that reaches it. */
 const seen: AskInput[] = [];
-const spy: AskHandler = { name: "spy", ask: (input) => (seen.push(input), stubHandler.ask(input)) };
+const spy: AskHandler = { name: "spy", ask: (input, caller) => (seen.push(input), stubHandler.ask(input, caller)) };
 
 let mcp: Awaited<ReturnType<typeof inProcessClient>>;
 beforeAll(async () => {

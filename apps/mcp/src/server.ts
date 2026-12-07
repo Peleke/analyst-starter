@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { AskInput, AskOutput, answer, capabilities, stubHandler, type AskHandler, type ContractError } from "@analyst/core";
+import { AskInput, AskOutput, answer, capabilities, devCaller, stubHandler, type AskHandler, type ContractError } from "@analyst/core";
 
 export interface ServerOptions {
   /** What answers `ask`. Defaults to the stub. */
@@ -24,6 +24,9 @@ const refused = (error: ContractError) => ({
  *
  * Because the SDK has validated the input, the handler calls core's `answer`,
  * not `runAsk` (which validates again).
+ *
+ * For now every MCP call runs as the local dev caller; the next steps take the
+ * caller from the transport.
  */
 export function createServer({ handler = stubHandler }: ServerOptions = {}): McpServer {
   const server = new McpServer({ name: "analyst-starter", version: "0.0.0" });
@@ -32,7 +35,7 @@ export function createServer({ handler = stubHandler }: ServerOptions = {}): Mcp
     "ask",
     { description: capabilities.ask.description, inputSchema: AskInput, outputSchema: AskOutput },
     async (input) => {
-      const result = await answer(input, handler);
+      const result = await answer(input, devCaller, handler);
       if (!result.ok) return refused(result.error);
       return { content: [{ type: "text", text: JSON.stringify(result.output) }], structuredContent: result.output };
     },

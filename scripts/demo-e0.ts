@@ -1,10 +1,10 @@
 // E0: one question through the stub, with the time spent at each hop.
 // No model and no database: the handler replays fixtures/mrr-by-tier.json (synthetic).
-import { runAsk, stubHandler, type Hop } from "@analyst/core";
+import { devCaller, runAsk, stubHandler, type Hop } from "@analyst/core";
 
 const question = "What was MRR by tier last month?";
 const hops: Hop[] = [];
-const result = await runAsk({ question, chart: "bar" }, stubHandler, (h) => hops.push(h));
+const result = await runAsk({ question, chart: "bar" }, devCaller, stubHandler, (h) => hops.push(h));
 
 console.log(`question  ${question}\n`);
 console.log("trace");

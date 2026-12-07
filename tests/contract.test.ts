@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { AskInput, AskOutput, canonicalJson, runAsk, sha256, stubHandler } from "@analyst/core";
+import { AskInput, AskOutput, canonicalJson, devCaller, runAsk, sha256, stubHandler } from "@analyst/core";
 import fixture from "../fixtures/mrr-by-tier.json" with { type: "json" };
 
 describe("contract", () => {
@@ -40,23 +40,23 @@ describe("contract", () => {
 describe("stub handler", () => {
   test("returns a chart spec only for bar and line", async () => {
     for (const chart of ["bar", "line"] as const) {
-      const r = await runAsk({ question: "q", chart }, stubHandler);
+      const r = await runAsk({ question: "q", chart }, devCaller, stubHandler);
       expect(r.ok && r.output.chartSpec).toEqual({ type: chart, x: "snapshot_month", y: "mrr_usd", series: "tier" });
     }
     for (const chart of ["none", undefined]) {
-      const r = await runAsk({ question: "q", chart }, stubHandler);
+      const r = await runAsk({ question: "q", chart }, devCaller, stubHandler);
       expect(r.ok && r.output.chartSpec).toBeUndefined();
     }
   });
 
   test("runAsk reports one hop per stage", async () => {
     const hops: string[] = [];
-    await runAsk({ question: "q" }, stubHandler, (h) => hops.push(h.name));
+    await runAsk({ question: "q" }, devCaller, stubHandler, (h) => hops.push(h.name));
     expect(hops).toEqual(["validate input (contract)", `handler: ${stubHandler.name}`, "validate output (contract)"]);
   });
 
   test("a handler that breaks the output contract is caught", async () => {
-    const r = await runAsk({ question: "q" }, { name: "bad", ask: async () => ({ answer: 1 }) as never });
+    const r = await runAsk({ question: "q" }, devCaller, { name: "bad", ask: async () => ({ answer: 1 }) as never });
     expect(r.ok).toBe(false);
     expect(!r.ok && r.error.error.code).toBe("internal_error");
   });

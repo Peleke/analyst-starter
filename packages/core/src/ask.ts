@@ -1,10 +1,13 @@
-import { AskInput, AskOutput, type ContractError } from "./contract.ts";
-import { internalError, invalidInput } from "./errors.ts";
+import { AskInput, AskOutput, type Caller, type ContractError } from "./contract.ts";
+import { ContractRefusal, internalError, invalidInput } from "./errors.ts";
 
-/** What answers a question. The stub replays a fixture; the real agent replaces it later. */
+/**
+ * What answers a question, as a given caller. The stub replays a fixture; the
+ * real agent replaces it later. A handler refuses by throwing `ContractRefusal`.
+ */
 export interface AskHandler {
   readonly name: string;
-  ask(input: AskInput): Promise<AskOutput>;
+  ask(input: AskInput, caller: Caller): Promise<AskOutput>;
 }
 
 export type AskResult = { ok: true; output: AskOutput } | { ok: false; error: ContractError };
@@ -30,21 +33,35 @@ function stopwatch(onHop: (hop: Hop) => void) {
  * the MCP SDK has already validated the input against the same schema
  * (`AskInput`) before its tool handler runs.
  */
-export async function runAsk(raw: unknown, handler: AskHandler, onHop: (hop: Hop) => void = () => {}): Promise<AskResult> {
+export async function runAsk(
+  raw: unknown,
+  caller: Caller,
+  handler: AskHandler,
+  onHop: (hop: Hop) => void = () => {},
+): Promise<AskResult> {
   const lap = stopwatch(onHop);
   const parsed = AskInput.safeParse(raw);
   lap("validate input (contract)");
   if (!parsed.success) return { ok: false, error: invalidInput(parsed.error.issues) };
-  return answer(parsed.data, handler, onHop);
+  return answer(parsed.data, caller, handler, onHop);
 }
 
-/** Answers input that is already valid: runs the handler and checks its output against the contract. */
-export async function answer(input: AskInput, handler: AskHandler, onHop: (hop: Hop) => void = () => {}): Promise<AskResult> {
+/**
+ * Answers input that is already valid: runs the handler as the caller, turns a
+ * refusal into its contract error, and checks the output against the contract.
+ */
+export async function answer(
+  input: AskInput,
+  caller: Caller,
+  handler: AskHandler,
+  onHop: (hop: Hop) => void = () => {},
+): Promise<AskResult> {
   const lap = stopwatch(onHop);
   let produced: unknown;
   try {
-    produced = await handler.ask(input);
+    produced = await handler.ask(input, caller);
   } catch (err) {
+    if (err instanceof ContractRefusal) return { ok: false, error: err.payload };
     return { ok: false, error: internalError(err instanceof Error ? err.message : String(err)) };
   }
   lap(`handler: ${handler.name}`);
