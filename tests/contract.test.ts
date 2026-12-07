@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { AskInput, AskOutput, canonicalJson, devCaller, runAsk, sha256, stubHandler } from "@analyst/core";
+import {
+  AskInput,
+  AskOutput,
+  canonicalJson,
+  devCaller,
+  openApiDocument,
+  runAsk,
+  sha256,
+  stubHandler,
+} from "@analyst/core";
 import fixture from "../fixtures/mrr-by-tier.json" with { type: "json" };
 
 describe("contract", () => {
@@ -59,5 +68,12 @@ describe("stub handler", () => {
     const r = await runAsk({ question: "q" }, devCaller, { name: "bad", ask: async () => ({ answer: 1 }) as never });
     expect(r.ok).toBe(false);
     expect(!r.ok && r.error.error.code).toBe("internal_error");
+  });
+});
+
+describe("openapi.json", () => {
+  test("the committed file matches what the contract emits (run `bun run gen` if this fails)", async () => {
+    const committed = await Bun.file(new URL("../apps/api/openapi.json", import.meta.url)).json();
+    expect(committed).toEqual(openApiDocument());
   });
 });

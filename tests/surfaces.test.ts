@@ -13,7 +13,7 @@ afterAll(async () => {
 
 const hashOf = (payload: unknown) => sha256(canonicalJson(payload));
 
-describe("CLI and MCP return identical canonical payloads", () => {
+describe("the three surfaces return identical canonical payloads", () => {
   const cases: AskArgs[] = [
     { question: "What was MRR by tier last month?" },
     { question: "What was MRR by tier last month?", chart: "bar" },
@@ -22,16 +22,16 @@ describe("CLI and MCP return identical canonical payloads", () => {
   for (const args of cases) {
     test(JSON.stringify(args), async () => {
       const replies = await surfaces.all(args);
-      expect(replies.map((r) => r.ok)).toEqual([true, true]);
+      expect(replies.map((r) => r.ok)).toEqual([true, true, true]);
       expect(new Set(replies.map((r) => hashOf(r.payload))).size).toBe(1);
     });
   }
 });
 
-describe("invalid input is rejected on both, naming the same field", () => {
-  // The CLI validates in core (runAsk) and returns the contract's error payload. The MCP SDK
-  // validates before the tool handler and returns its own isError text, which names the same
-  // field. That is the one place the MCP payload differs.
+describe("invalid input is rejected on all three, naming the same field", () => {
+  // The CLI and the HTTP API validate in core (runAsk) and return the contract's error payload,
+  // byte for byte. The MCP SDK validates before the tool handler and returns its own isError
+  // text, which names the same field. That is the one place the MCP payload differs.
   const cases: Array<[AskArgs, string]> = [
     [{ question: "" }, "question"],
     [{ question: "q", chart: "pie" }, "chart"],
@@ -39,8 +39,9 @@ describe("invalid input is rejected on both, naming the same field", () => {
   ];
   for (const [args, field] of cases) {
     test(JSON.stringify(args), async () => {
-      const [cli, mcp] = await surfaces.all(args);
-      expect([cli!.ok, mcp!.ok]).toEqual([false, false]);
+      const [cli, mcp, http] = await surfaces.all(args);
+      expect([cli!.ok, mcp!.ok, http!.ok]).toEqual([false, false, false]);
+      expect(hashOf(cli!.payload)).toBe(hashOf(http!.payload));
       const contract = cli!.payload as ContractError;
       expect(contract.error.code).toBe("invalid_input");
       expect(contract.error.issues.map((i) => i.path)).toEqual([field]);
@@ -50,10 +51,10 @@ describe("invalid input is rejected on both, naming the same field", () => {
   }
 });
 
-test("a workspace the caller doesn't hold is refused identically on both", async () => {
-  // Both run as the local dev caller here, which holds `demo` only.
+test("a workspace the caller doesn't hold is refused identically on all three", async () => {
+  // All three run as the local dev caller here, which holds `demo` only.
   const replies = await surfaces.all({ question: "q", workspace: "workspace-b" });
-  expect(replies.map((r) => r.ok)).toEqual([false, false]);
+  expect(replies.map((r) => r.ok)).toEqual([false, false, false]);
   expect(new Set(replies.map((r) => hashOf(r.payload))).size).toBe(1);
   expect((replies[0]!.payload as { error: { code: string } }).error.code).toBe("forbidden");
 });
@@ -62,8 +63,8 @@ test("the stdio MCP server answers with the same payload", async () => {
   const client = await stdioClient();
   try {
     const args = { question: "What was MRR by tier last month?", chart: "bar" };
-    const [viaStdio, viaCli] = await Promise.all([callJson(client, "ask", args), surfaces.cli(args)]);
-    expect(hashOf(viaStdio.payload)).toBe(hashOf(viaCli.payload));
+    const [viaStdio, viaHttp] = await Promise.all([callJson(client, "ask", args), surfaces.http(args)]);
+    expect(hashOf(viaStdio.payload)).toBe(hashOf(viaHttp.payload));
   } finally {
     await client.close();
   }

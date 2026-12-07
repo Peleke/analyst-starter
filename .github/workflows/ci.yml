@@ -9,5 +9,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - name: openapi.json and its generated types match the contract
+        run: bun run gen && git diff --exit-code
       - run: bunx tsc --noEmit
       - run: bun test

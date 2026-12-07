@@ -11,6 +11,8 @@
     "analyst": "bun apps/cli/src/bin.ts",
     "mcp": "bun apps/mcp/src/stdio.ts",
     "mcp:http": "bun apps/mcp/src/http.ts",
+    "api": "bun apps/api/src/serve.ts",
+    "gen": "bun scripts/emit-openapi.ts && openapi-typescript apps/api/openapi.json -o apps/api/src/gen/openapi.ts",
     "demo:e0": "bun scripts/demo-e0.ts",
     "demo:e1": "bun scripts/demo-e1.ts",
     "demo:e1:http": "bun scripts/demo-e1-http.ts",
@@ -18,11 +20,13 @@
     "test": "bun test"
   },
   "devDependencies": {
+    "@analyst/api": "workspace:*",
     "@analyst/cli": "workspace:*",
     "@analyst/core": "workspace:*",
     "@analyst/mcp": "workspace:*",
     "@types/bun": "^1.4.5",
     "fast-check": "^4.11.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "^5"
   },
   "license": "MIT"
