@@ -8,6 +8,7 @@
     "apps/*"
   ],
   "scripts": {
+    "analyst": "bun apps/cli/src/bin.ts",
     "mcp": "bun apps/mcp/src/stdio.ts",
     "mcp:http": "bun apps/mcp/src/http.ts",
     "demo:e0": "bun scripts/demo-e0.ts",
@@ -17,6 +18,7 @@
     "test": "bun test"
   },
   "devDependencies": {
+    "@analyst/cli": "workspace:*",
     "@analyst/core": "workspace:*",
     "@analyst/mcp": "workspace:*",
     "@types/bun": "^1.4.5",
