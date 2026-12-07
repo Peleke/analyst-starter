@@ -1,0 +1,8 @@
+$ bun run gen
+--- stdout
+wrote apps/api/openapi.json
+✨ openapi-typescript 7.13.0
+🚀 apps/api/openapi.json → apps/api/src/gen/openapi.ts [<t>]
+--- stderr
+$ bun scripts/emit-openapi.ts && openapi-typescript apps/api/openapi.json -o apps/api/src/gen/openapi.ts
+--- exit 0

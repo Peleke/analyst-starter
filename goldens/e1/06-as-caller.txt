@@ -1,0 +1,10 @@
+$ bun test tests/contract.test.ts tests/mcp-validation.test.ts
+--- stdout
+bun test v1.3.6 (d530ed99)
+--- stderr
+
+ 21 pass
+ 0 fail
+ 42 expect() calls
+Ran 21 tests across 2 files. [<t>]
+--- exit 0

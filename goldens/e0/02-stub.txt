@@ -1,0 +1,37 @@
+$ bun run demo:e0
+--- stdout
+question  What was MRR by tier last month?
+
+trace
+  1  validate input (contract) <t> ms
+  2  handler: stub (replays fixtures/mrr-by-tier.json) <t> ms
+  3  validate output (contract) <t> ms
+     total <t> ms
+
+dataset   demo.subscriptions
+freshness 2026-02-01T06:00:00Z
+grain     one row per tier per snapshot month, 2025-02 to 2026-01
+sql       SELECT snapshot_month, tier, COUNT(*) AS active_subscriptions, SUM(mrr_usd) AS mrr_usd FROM subscriptions WHERE status = 'active' AND snapshot_month BETWEEN '2025-02' AND '2026-01' GROUP BY snapshot_month, tier ORDER BY snapshot_month, mrr_usd DESC
+
+rows      36, shown as mrr_usd by snapshot_month (down) and tier (across)
+  snapshot_month  Enterprise  Pro    Starter
+  2025-02         12500       12008  3422
+  2025-03         12500       12482  3538
+  2025-04         15000       13035  3683
+  2025-05         15000       13509  3799
+  2025-06         15000       14062  3886
+  2025-07         17500       14536  4002
+  2025-08         17500       15089  4089
+  2025-09         17500       15721  4205
+  2025-10         20000       16353  4321
+  2025-11         20000       16906  4408
+  2025-12         22500       17538  4524
+  2026-01         22500       18170  4640
+
+chart     bar: x=snapshot_month, y=mrr_usd, series=tier
+answer    Active MRR for 2026-01 was 45,310 USD: Enterprise 22,500, Pro 18,170, Starter 4,640. Over the 12 snapshot months from 2025-02 it rose every month, from 27,930 to 45,310 USD (+62%).
+
+Stub handler: the fixture is synthetic. The planner, executor and verifier hops arrive with the agent loop.
+--- stderr
+$ bun scripts/demo-e0.ts
+--- exit 0

@@ -17,7 +17,7 @@ Around the MCP server it also has the pieces that make it safe to hand to an AI 
 
 The agent and data loop is not in this tag. `ask` is answered by a **stub** that replays a recorded, synthetic fixture (see [What's stubbed](#whats-stubbed)).
 
-Contents: [What's stubbed](#whats-stubbed) · [Folders](#folders) · [Quick start](#quick-start) · [Episodes](#episodes) · [How the contract reaches each surface](#how-the-contract-reaches-each-surface) · [Running each surface](#running-each-surface) · [Tests](#tests) · [License](#license)
+Contents: [What's stubbed](#whats-stubbed) · [Folders](#folders) · [Quick start](#quick-start) · [Episodes](#episodes) · [How the contract reaches each surface](#how-the-contract-reaches-each-surface) · [Running each surface](#running-each-surface) · [Tests](#tests) · [Build path](#build-path) · [License](#license)
 
 ## What's stubbed
 
@@ -284,7 +284,7 @@ A workspace the caller doesn't hold (`--workspace workspace-b` as the dev caller
 
 ## Tests
 
-`bun test` runs 85 tests in 14 files. `bunx tsc --noEmit` type-checks the repo. CI (`.github/workflows/ci.yml`) runs both, plus the `bun run gen` drift check.
+`bun test` runs 85 tests in 14 files. `bunx tsc --noEmit` type-checks the repo. CI (`.github/workflows/ci.yml`) runs both, plus the `bun run gen` drift check and the build-path replay.
 
 - `tests/contract.test.ts`:
   - the fixture survives a JSON round trip through the contract
@@ -311,6 +311,41 @@ A workspace the caller doesn't hold (`--workspace workspace-b` as the dev caller
   - `http.test.ts`: Hono's registered routes and `openapi.json` operations
 
   `drift.test.ts` checks the shared `drift()` helper itself.
+
+## Build path
+
+The history is the build, in order: each step is one commit with a `Step: <id>` trailer and a tag `path/NN-slug`. Check out a tag to start from that step (`git checkout path/03-ask-tool`). The `v2/` prefix marks the build path on MCP SDK v2; `bun run path` uses `path/*` tags when they exist and `step/*` tags otherwise.
+
+`path.manifest.json` lists the steps, the command each one runs and its golden output in `goldens/`.
+
+| Tag | Step | What it adds | Command shown |
+|---|---|---|---|
+| `path/01-contract` | `e0/01-contract` | the Zod contract and the 12-month synthetic fixture | `bun test tests/contract.test.ts` |
+| `path/02-stub` | `e0/02-stub` | `runAsk` and the stub handler | `bun run demo:e0` |
+| `path/03-ask-tool` | `e1/01-ask-tool` | `McpServer` with `registerTool("ask", { inputSchema: AskInput, outputSchema: AskOutput })`, over stdio with `serveStdio` | three `echo … \| bun run mcp`: `tools/list`, a good `tools/call`, `{"question":""}` |
+| `path/04-demo` | `e1/02-demo` | the in-process and stdio MCP clients, `demo:e1` | `bun run demo:e1` |
+| `path/05-http-stateless` | `e1/03-http-stateless` | `createMcpHandler(factory)` on Bun, Host/Origin checks, no auth yet | `bun run demo:e1:http` |
+| `path/06-tests` | `e1/04-tests` | the E1 rules as tests (L1–L5) | `bun test tests/capabilities/mcp.test.ts tests/mcp-validation.test.ts tests/mcp-http.test.ts tests/transports.test.ts` |
+| `path/07-caller` | `e1/05-caller` | `Caller`, `forbidden`, `workspaceFor` | `bun test tests/caller.test.ts` |
+| `path/08-as-caller` | `e1/06-as-caller` | `runAsk` and `answer` run as a caller; the stub refuses other workspaces | `bun test tests/contract.test.ts tests/mcp-validation.test.ts` |
+| `path/09-mcp-caller` | `e1/07-mcp-caller` | the MCP server answers as the caller its transport gives it | `bun test tests/caller.test.ts` |
+| `path/10-bearer` | `e1/08-bearer` | the bearer check in front of the handler, `authInfo` into the factory | `bun run demo:e1:http` |
+| `path/11-guard` | `e1/09-guard` | the query guard: one SELECT, row and size caps | `bun test tests/guard.test.ts` |
+| `path/12-no-credentials` | `e1/10-no-credentials` | `packages/credentials`, the import-graph test | `bun test tests/boundaries.test.ts` |
+| `path/13-metric-skill` | `e1/11-metric-skill` | `skills/metric/SKILL.md`, the MRR definition as an Agent Skill | `bun test tests/skills.test.ts` |
+| `path/14-cli` | `e9/01-cli` | the CLI surface | `bun run analyst ask "What was MRR by tier last month?" --chart bar` |
+| `path/15-http` | `e9/02-http` | the HTTP surface and `bun run gen` | `bun run gen` |
+| `path/16-demo-e9` | `e9/03-demo-e9` | `demo:e9` | `bun run demo:e9` |
+| `path/17-readme-license` | `docs/01-readme-license` | README and license | `bun run analyst ask "What was MRR by tier last month?" --chart pie` |
+| `path/18-path` | `meta/01-path` | this replay gate | `bun run path --list` |
+
+```sh
+bun run path --list                 # the steps
+bun run path --check e9/01-cli      # replay one step (or a range: 05..08)
+bun run path --check-all            # replay every step (CI runs this)
+```
+
+A replay checks out the step in a temporary worktree, then runs `bun install --frozen-lockfile`, `bun run gen` where the step has it, `git status --porcelain` (must be empty), `tsc --noEmit`, `bun test`, and the step's command. That command's output must equal the golden; timings are masked.
 
 ## License
 

@@ -1,0 +1,26 @@
+{
+  "masks": [
+    { "pattern": "\\[\\d+(?:\\.\\d+)?m?s\\]", "replace": "[<t>]" },
+    { "pattern": " +\\d+\\.\\d{3} ms", "replace": " <t> ms" }
+  ],
+  "steps": [
+    { "id": "e0/01-contract", "run": "bun test tests/contract.test.ts", "golden": "goldens/e0/01-contract.txt", "expect": "green" },
+    { "id": "e0/02-stub", "run": "bun run demo:e0", "golden": "goldens/e0/02-stub.txt", "expect": "green" },
+    { "id": "e1/01-ask-tool", "run": "echo '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' | bun run mcp && echo '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"ask\",\"arguments\":{\"question\":\"What was MRR by tier last month?\"}}}' | bun run mcp && echo '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"ask\",\"arguments\":{\"question\":\"\"}}}' | bun run mcp", "golden": "goldens/e1/01-ask-tool.txt", "expect": "green" },
+    { "id": "e1/02-demo", "run": "bun run demo:e1", "golden": "goldens/e1/02-demo.txt", "expect": "green" },
+    { "id": "e1/03-http-stateless", "run": "bun run demo:e1:http", "golden": "goldens/e1/03-http-stateless.txt", "expect": "green" },
+    { "id": "e1/04-tests", "run": "bun test tests/capabilities/mcp.test.ts tests/mcp-validation.test.ts tests/mcp-http.test.ts tests/transports.test.ts", "golden": "goldens/e1/04-tests.txt", "expect": "green" },
+    { "id": "e1/05-caller", "run": "bun test tests/caller.test.ts", "golden": "goldens/e1/05-caller.txt", "expect": "green" },
+    { "id": "e1/06-as-caller", "run": "bun test tests/contract.test.ts tests/mcp-validation.test.ts", "golden": "goldens/e1/06-as-caller.txt", "expect": "green" },
+    { "id": "e1/07-mcp-caller", "run": "bun test tests/caller.test.ts", "golden": "goldens/e1/07-mcp-caller.txt", "expect": "green" },
+    { "id": "e1/08-bearer", "run": "bun run demo:e1:http", "golden": "goldens/e1/08-bearer.txt", "expect": "green" },
+    { "id": "e1/09-guard", "run": "bun test tests/guard.test.ts", "golden": "goldens/e1/09-guard.txt", "expect": "green" },
+    { "id": "e1/10-no-credentials", "run": "bun test tests/boundaries.test.ts", "golden": "goldens/e1/10-no-credentials.txt", "expect": "green" },
+    { "id": "e1/11-metric-skill", "run": "bun test tests/skills.test.ts", "golden": "goldens/e1/11-metric-skill.txt", "expect": "green" },
+    { "id": "e9/01-cli", "run": "bun run analyst ask \"What was MRR by tier last month?\" --chart bar", "golden": "goldens/e9/01-cli.txt", "expect": "green" },
+    { "id": "e9/02-http", "run": "bun run gen", "golden": "goldens/e9/02-http.txt", "expect": "green" },
+    { "id": "e9/03-demo-e9", "run": "bun run demo:e9", "golden": "goldens/e9/03-demo-e9.txt", "expect": "green" },
+    { "id": "docs/01-readme-license", "run": "bun run analyst ask \"What was MRR by tier last month?\" --chart pie", "golden": "goldens/docs/01-readme-license.txt", "expect": "green" },
+    { "id": "meta/01-path", "run": "bun run path --list", "golden": "goldens/meta/01-path.txt", "expect": "green" }
+  ]
+}

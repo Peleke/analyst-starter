@@ -1,0 +1,23 @@
+$ bun run path --list
+--- stdout
+01  e0/01-contract          green  bun test tests/contract.test.ts
+02  e0/02-stub              green  bun run demo:e0
+03  e1/01-ask-tool          green  echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | bun run mcp && echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ask","arguments":{"question":"What was MRR by tier last month?"}}}' | bun run mcp && echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ask","arguments":{"question":""}}}' | bun run mcp
+04  e1/02-demo              green  bun run demo:e1
+05  e1/03-http-stateless    green  bun run demo:e1:http
+06  e1/04-tests             green  bun test tests/capabilities/mcp.test.ts tests/mcp-validation.test.ts tests/mcp-http.test.ts tests/transports.test.ts
+07  e1/05-caller            green  bun test tests/caller.test.ts
+08  e1/06-as-caller         green  bun test tests/contract.test.ts tests/mcp-validation.test.ts
+09  e1/07-mcp-caller        green  bun test tests/caller.test.ts
+10  e1/08-bearer            green  bun run demo:e1:http
+11  e1/09-guard             green  bun test tests/guard.test.ts
+12  e1/10-no-credentials    green  bun test tests/boundaries.test.ts
+13  e1/11-metric-skill      green  bun test tests/skills.test.ts
+14  e9/01-cli               green  bun run analyst ask "What was MRR by tier last month?" --chart bar
+15  e9/02-http              green  bun run gen
+16  e9/03-demo-e9           green  bun run demo:e9
+17  docs/01-readme-license  green  bun run analyst ask "What was MRR by tier last month?" --chart pie
+18  meta/01-path            green  bun run path --list
+--- stderr
+$ bun scripts/path.ts --list
+--- exit 0
