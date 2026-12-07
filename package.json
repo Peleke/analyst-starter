@@ -9,8 +9,10 @@
   ],
   "scripts": {
     "mcp": "bun apps/mcp/src/stdio.ts",
+    "mcp:http": "bun apps/mcp/src/http.ts",
     "demo:e0": "bun scripts/demo-e0.ts",
     "demo:e1": "bun scripts/demo-e1.ts",
+    "demo:e1:http": "bun scripts/demo-e1-http.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },

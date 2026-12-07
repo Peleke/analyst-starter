@@ -1,4 +1,4 @@
-import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
+import { Client, InMemoryTransport, StreamableHTTPClientTransport, type FetchLike } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import type { AskHandler } from "@analyst/core";
 import { createServer } from "./server.ts";
@@ -19,6 +19,18 @@ export async function stdioClient(): Promise<Client> {
   const entry = new URL("./stdio.ts", import.meta.url).pathname;
   const client = new Client(clientInfo);
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [entry] }));
+  return client;
+}
+
+/**
+ * An MCP client over Streamable HTTP. `versionNegotiation: auto` speaks the current
+ * protocol revision (2026-07-28) to a server that offers it: every request carries its
+ * own envelope and there is no initialize handshake.
+ * `fetch` replaces the network call, e.g. to spread requests over several servers.
+ */
+export async function httpClient(url: string | URL, fetch?: FetchLike): Promise<Client> {
+  const client = new Client(clientInfo, { versionNegotiation: { mode: "auto" } });
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { fetch }));
   return client;
 }
 
