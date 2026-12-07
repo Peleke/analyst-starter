@@ -28,9 +28,15 @@
         "zod": "^4.6.7",
       },
     },
+    "packages/credentials": {
+      "name": "@analyst/credentials",
+      "version": "0.0.0",
+    },
   },
   "packages": {
     "@analyst/core": ["@analyst/core@workspace:packages/core"],
+
+    "@analyst/credentials": ["@analyst/credentials@workspace:packages/credentials"],
 
     "@analyst/mcp": ["@analyst/mcp@workspace:apps/mcp"],
 
