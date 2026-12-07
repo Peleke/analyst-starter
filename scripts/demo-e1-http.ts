@@ -1,7 +1,8 @@
 // E1, remote: two copies of the stateless MCP server, one client.
 // Starts `bun apps/mcp/src/http.ts` twice, on two free ports, and connects one MCP client
 // through a round-robin fetch, so consecutive requests land on different processes.
-// Each process answers one `ask`. There is no auth yet.
+// Each process answers one `ask`. Then a request with no token and one with a wrong
+// token, both refused with 401 by the bearer check in front of the MCP handler.
 import { callJson, httpClient } from "../apps/mcp/src/client.ts";
 import { canonicalJson, sha256 } from "@analyst/core";
 import { roundRobinFetch } from "./lib/round-robin.ts";
@@ -28,7 +29,7 @@ const pods = await Promise.all([startPod("a"), startPod("b")]);
 try {
   console.log(`started 2 processes: bun apps/mcp/src/http.ts (pod a, pod b), each on its own port\n`);
   const rr = roundRobinFetch(pods);
-  const client = await httpClient(`${pods[0]!.url}/mcp`, rr.fetch);
+  const client = await httpClient(`${pods[0]!.url}/mcp`, "dev-token-a", rr.fetch);
   const question = "What was MRR last month, by usage tier?";
   const era = client.getProtocolEra();
   const answers = [];
@@ -49,6 +50,21 @@ try {
   console.log(`\nask answered by: ${asks.join(", ")}`);
   console.log(`ok: ${answers.map((a) => a.ok).join(", ")}`);
   console.log(`same payload: ${hashes[0] === hashes[1] ? "yes" : "NO"}  sha256 ${hashes[0]}`);
+
+  console.log("\nbearer check, in front of the MCP handler:");
+  const ping = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+  for (const [label, auth] of [["no token", undefined], ["wrong token", "Bearer not-a-token"]] as const) {
+    const res = await fetch(`${pods[1]!.url}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        ...(auth ? { authorization: auth } : {}),
+      },
+      body: JSON.stringify(ping),
+    });
+    console.log(`  ${label.padEnd(11)} → ${res.status}  www-authenticate: ${res.headers.get("www-authenticate")}`);
+  }
 
   const ok = answers.every((a) => a.ok) && hashes[0] === hashes[1] && new Set(asks).size === 2;
   if (!ok) process.exitCode = 1;

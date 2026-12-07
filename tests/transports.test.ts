@@ -11,7 +11,7 @@ beforeAll(async () => {
   clients = await Promise.all([
     stdioClient(),
     inProcessClient(),
-    httpClient(`http://127.0.0.1:${http.port}/mcp`),
+    httpClient(`http://127.0.0.1:${http.port}/mcp`, "dev-token-a"),
   ]);
 });
 afterAll(async () => {

@@ -28,14 +28,19 @@ export async function stdioClient(): Promise<Client> {
 }
 
 /**
- * An MCP client over Streamable HTTP. `versionNegotiation: auto` speaks the current
- * protocol revision (2026-07-28) to a server that offers it: every request carries its
- * own envelope and there is no initialize handshake.
+ * An MCP client over Streamable HTTP that sends `Authorization: Bearer <token>`
+ * (the SDK's AuthProvider for a static token). `versionNegotiation: auto` speaks
+ * the current protocol revision (2026-07-28) to a server that offers it: every
+ * request carries its own envelope and there is no initialize handshake.
  * `fetch` replaces the network call, e.g. to spread requests over several servers.
  */
-export async function httpClient(url: string | URL, fetch?: FetchLike): Promise<Client> {
+export async function httpClient(url: string | URL, token: string, fetch?: FetchLike): Promise<Client> {
   const client = new Client(clientInfo, { versionNegotiation: { mode: "auto" } });
-  await client.connect(new StreamableHTTPClientTransport(new URL(url), { fetch }));
+  const transport = new StreamableHTTPClientTransport(new URL(url), {
+    authProvider: { token: async () => token },
+    fetch,
+  });
+  await client.connect(transport);
   return client;
 }
 
