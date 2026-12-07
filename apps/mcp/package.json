@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@analyst/core": "workspace:*",
+    "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0"
   },
   "exports": {
