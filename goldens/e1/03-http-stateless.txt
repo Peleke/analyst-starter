@@ -1,0 +1,15 @@
+$ bun run demo:e1:http
+--- stdout
+started 2 processes: bun apps/mcp/src/http.ts (pod a, pod b), each on its own port
+
+one client (protocol era: modern), requests spread round-robin over the two processes:
+  POST server/discover  → pod a  200  application/json  session: none
+  POST tools/call ask   → pod b  200  application/json  session: none
+  POST tools/call ask   → pod a  200  application/json  session: none
+
+ask answered by: pod b, pod a
+ok: true, true
+same payload: yes  sha256 903ad1b8d9244e8436ee7f07fe9ef9dbe96551597ed6ab587fb96605c1952146
+--- stderr
+$ bun scripts/demo-e1-http.ts
+--- exit 0

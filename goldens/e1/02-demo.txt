@@ -1,0 +1,20 @@
+$ bun run demo:e1
+--- stdout
+tools/list → 1 tool(s)
+  ask: Answer a question about the data, with the SQL, rows and freshness behind it.
+    input:  question, workspace, chart
+    output: answer, sql, datasetId, freshness, grain, rows, chartSpec
+
+tools/call ask { question: "What was MRR last month, by usage tier?", chart: "bar" }
+  ok=true
+  answer:    Active MRR for 2026-01 was 45,310 USD: Enterprise 22,500, Pro 18,170, Starter 4,640. Over the 12 snapshot months from 2025-02 it rose every month, from 27,930 to 45,310 USD (+62%).
+  sql:       SELECT snapshot_month, tier, COUNT(*) AS active_subscriptions, SUM(mrr_usd) AS mrr_usd FROM subscriptions WHERE status = 'active' AND snapshot_month BETWEEN '2025-02' AND '2026-01' GROUP BY snapshot_month, tier ORDER BY snapshot_month, mrr_usd DESC
+  dataset:   demo.subscriptions
+  freshness: 2026-02-01T06:00:00Z
+  grain:     one row per tier per snapshot month, 2025-02 to 2026-01
+
+tools/call ask { question: "" }   (bad input)
+  ok=false  isError text: Input validation error: Invalid arguments for tool ask: question: Too small: expected string to have >=1 characters
+--- stderr
+$ bun scripts/demo-e1.ts
+--- exit 0

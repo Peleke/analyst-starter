@@ -1,0 +1,12 @@
+$ bun run demo:e9
+--- stdout
+question: What was MRR by tier last month?  --chart bar
+
+cli   ok=true  3827 bytes  sha256 903ad1b8d9244e8436ee7f07fe9ef9dbe96551597ed6ab587fb96605c1952146
+mcp   ok=true  3827 bytes  sha256 903ad1b8d9244e8436ee7f07fe9ef9dbe96551597ed6ab587fb96605c1952146
+http  ok=true  3827 bytes  sha256 903ad1b8d9244e8436ee7f07fe9ef9dbe96551597ed6ab587fb96605c1952146
+
+identical across surfaces: yes
+--- stderr
+$ bun scripts/demo-e9.ts
+--- exit 0

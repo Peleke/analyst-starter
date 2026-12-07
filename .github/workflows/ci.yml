@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build path needs every step commit and path/* tag
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
@@ -13,3 +15,5 @@ jobs:
         run: bun run gen && git diff --exit-code
       - run: bunx tsc --noEmit
       - run: bun test
+      - name: every build step replays green and matches its golden
+        run: bun run path --check-all
