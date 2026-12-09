@@ -3,6 +3,22 @@ $ bun test tests/guard.test.ts
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/guard.test.ts:
+(pass) guardStatement (property) > every generated read is accepted
+(pass) guardStatement (property) > every generated non-SELECT statement is rejected
+(pass) guardStatement (property) > every generated multi-statement input is rejected
+(pass) guardStatement (property) > a read with a second statement appended is rejected
+(pass) guardStatement (property) > arbitrary text never throws, and anything accepted starts with SELECT or WITH
+(pass) guardStatement (examples) > the fixture's recorded SQL passes
+(pass) guardStatement (examples) > a stacked statement is named as such
+(pass) guardStatement (examples) > semicolons and keywords inside strings and comments are data
+(pass) guardStatement (examples) > a write inside a CTE is refused
+(pass) guardStatement (examples) > text it cannot classify is refused, not guessed
+(pass) caps > the defaults are named in code
+(pass) caps > capQuery wraps the statement and asks for one row past the cap
+(pass) caps > row cap: n rows pass if and only if n <= maxRows (property)
+(pass) caps > size cap counts the bytes of the JSON encoding
+
  14 pass
  0 fail
  16 expect() calls

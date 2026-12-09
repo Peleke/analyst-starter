@@ -1,0 +1,15 @@
+# Illustrative, for demo purposes: not deployed, run or tested by analyst-starter. See examples/illustrative/README.md.
+# E0: "Three eval loops", the skill gate. Kept outside .github/workflows on purpose, so it never runs here.
+name: skill-gate
+on:
+  pull_request:
+    paths: ["skills/**"]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: the changed skill must not lose accuracy on the held-out eval rows
+        run: bun run evals --skills changed --split held-out --fail-under 0.95

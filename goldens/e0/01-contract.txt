@@ -3,6 +3,14 @@ $ bun test tests/contract.test.ts
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/contract.test.ts:
+(pass) contract > fixture output survives a JSON round trip through the contract
+(pass) contract > input round trip keeps every field
+(pass) contract > invalid inputs are rejected
+(pass) contract > freshness must be an ISO 8601 datetime
+(pass) contract > canonical JSON ignores key order
+(pass) contract > the fixture is labelled synthetic
+
  6 pass
  0 fail
  12 expect() calls

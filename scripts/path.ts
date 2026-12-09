@@ -1,6 +1,6 @@
 // The build path: every step of the build is one commit on the first-parent line of HEAD,
 // carrying a `Step: <id>` trailer and an immutable tag `path/NN-slug` (or `step/NN-slug` in a
-// clone without v2 tags; see TAG_PREFIX). path.manifest.json
+// clone without path tags; see TAG_PREFIX). path.manifest.json
 // lists the steps in order with the command shown on screen (`run`), its golden output and
 // whether the step's tests are expected to pass (`green`) or fail (`red`, a TDD red step).
 //
@@ -117,7 +117,11 @@ async function check(i: number, sha: string, update: boolean): Promise<boolean> 
   const step = steps[i]!;
   const started = performance.now();
   const dir = mkdtempSync(join(tmpdir(), "analyst-path-"));
-  const env = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0", TERM: "dumb", COLUMNS: "100" };
+  // Goldens are what a person sees in a plain terminal. Bun changes `bun test` output when it detects
+  // an AI agent (quiet: counts only) or GitHub Actions (::group:: annotations), so those variables are
+  // removed for every step. Without this, goldens recorded in one place fail in the other.
+  const env: Record<string, string | undefined> = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0", TERM: "dumb", COLUMNS: "100" };
+  for (const k of ["CLAUDECODE", "AGENT", "REPL_ID", "GITHUB_ACTIONS", "CI"]) delete env[k];
   const notes: string[] = [];
   let failure: string | undefined;
   let detail = "";

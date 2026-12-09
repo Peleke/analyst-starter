@@ -3,6 +3,16 @@ $ bun test tests/caller.test.ts
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/caller.test.ts:
+(pass) a caller's workspaces (core) > a workspace the caller holds is the one answered from
+(pass) a caller's workspaces (core) > no workspace named: the caller's first is used
+(pass) a caller's workspaces (core) > a workspace the caller doesn't hold is refused with forbidden
+(pass) a caller's workspaces (core) > a caller with no workspaces is refused
+(pass) a caller's workspaces (core) > the local dev caller holds the demo workspace only
+(pass) runAsk answers as the caller (core) > a workspace the caller doesn't hold comes back as the forbidden contract error
+(pass) the MCP server answers as the caller its transport gives it > user A asking about workspace A is answered
+(pass) the MCP server answers as the caller its transport gives it > user A asking about workspace B gets forbidden
+
  8 pass
  0 fail
  9 expect() calls

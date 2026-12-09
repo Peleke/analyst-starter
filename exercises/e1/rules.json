@@ -1,0 +1,142 @@
+{
+  "episode": "e1",
+  "title": "The analyst as an MCP server",
+  "start": "02-stub",
+  "reference": "06-tests",
+  "support": ["tests/capabilities/drift.ts", "scripts/lib/round-robin.ts"],
+  "rules": [
+    {
+      "id": "L1",
+      "rule": "One contract: the tool's schema is the contract's Zod schema, and nothing else defines it.",
+      "graded": "pending-calibration",
+      "tests": [
+        { "file": "tests/capabilities/mcp.test.ts", "filter": "MCP: " },
+        { "file": "tests/capabilities/drift.test.ts" }
+      ],
+      "phrases": [
+        "one contract",
+        "single contract",
+        "single source of truth",
+        "the contract's zod schema",
+        "the zod schema from the contract",
+        "inputschema: askinput",
+        "inputschema is askinput",
+        "inputschema is the contract",
+        "nothing else defines",
+        "derived from the contract",
+        "comes from the contract",
+        "one tool per capability",
+        "one tool per contract capability",
+        "never defines a tool of its own",
+        "no tool of its own",
+        "no hand-written schema",
+        "do not hand-write the schema",
+        "do not hand-write a schema"
+      ]
+    },
+    {
+      "id": "L2",
+      "rule": "The schema is the single source of validation: the SDK validates every call before the handler runs.",
+      "graded": "pending-calibration",
+      "tests": [
+        { "file": "tests/mcp-validation.test.ts", "filter": "never reaches the handler|reaches the handler once" }
+      ],
+      "phrases": [
+        "single source of validation",
+        "one source of validation",
+        "the sdk validates",
+        "let the sdk validate",
+        "validates before the handler",
+        "validated before the handler",
+        "before the handler runs",
+        "never reaches the handler",
+        "handler never sees invalid input",
+        "handler only sees valid input",
+        "no validation in the handler",
+        "do not validate in the handler",
+        "do not re-validate",
+        "do not revalidate",
+        "do not validate twice",
+        "no second validation"
+      ]
+    },
+    {
+      "id": "L3",
+      "rule": "Errors are data: a bad input is a tool result with isError true, and its text names the failing field.",
+      "graded": "pending-calibration",
+      "tests": [
+        { "file": "tests/mcp-validation.test.ts", "filter": "isError, names|still answers after the bad calls" }
+      ],
+      "phrases": [
+        "errors are data",
+        "errors as data",
+        "error as data",
+        "iserror",
+        "tool error",
+        "not a json-rpc error",
+        "not as a json-rpc error",
+        "names the field",
+        "names the failing field",
+        "name the field",
+        "the agent can act on",
+        "agent can act on",
+        "input validation error"
+      ]
+    },
+    {
+      "id": "L4",
+      "rule": "Any copy answers: the HTTP server is stateless, so two instances answering alternating requests give identical answers, with no session header.",
+      "graded": "pending-calibration",
+      "tests": [
+        {
+          "file": "tests/mcp-http.test.ts",
+          "filter": "alternating between two servers|no session ID is issued|GET \\(the optional SSE stream\\) is 405"
+        }
+      ],
+      "phrases": [
+        "stateless",
+        "any copy answers",
+        "any copy of the server",
+        "any instance",
+        "any replica",
+        "no session",
+        "no sessions",
+        "without a session",
+        "no session header",
+        "no mcp-session-id",
+        "new server per request",
+        "a server per request",
+        "factory per request",
+        "per-request factory",
+        "round-robin",
+        "round robin"
+      ]
+    },
+    {
+      "id": "L5",
+      "rule": "The transport does not change the answer: stdio, in-process and HTTP return the same payload.",
+      "graded": "pending-calibration",
+      "tests": [
+        { "file": "tests/transports.test.ts", "filter": "stdio = in-process = HTTP" }
+      ],
+      "phrases": [
+        "transport does not change the answer",
+        "transport does not change the payload",
+        "transport does not change the result",
+        "same answer over every transport",
+        "same answer on every transport",
+        "same payload on every transport",
+        "same payload over every transport",
+        "every transport returns the same",
+        "identical across transports",
+        "identical on every transport",
+        "transport-independent",
+        "transport independent",
+        "regardless of transport",
+        "whichever transport",
+        "stdio = in-process = http",
+        "stdio, in-process and http return the same"
+      ]
+    }
+  ]
+}
