@@ -93,6 +93,37 @@ const multi = fc
   .tuple(fc.array(fc.oneof(validRead, nonSelect), { minLength: 2, maxLength: 4 }), gap, fc.constantFrom("", ";"))
   .map(([stmts, sep, end]) => stmts.map(stripEnd).join(`;${sep}`) + end);
 
+/**
+ * Calls a read must not make. Each one is valid inside a SELECT in Postgres and
+ * none writes a row, so the keyword list alone would let them through.
+ */
+const disallowedCall = fc.constantFrom(
+  "set_config('role', 'postgres', false)", // changes the role for the rest of the session
+  "set_config('app.workspace', 'b', true)", // changes a setting a row policy may read
+  "query_to_xml('select 1', true, false, '')", // runs SQL from a string the scan never sees
+  "pg_read_file('PG_VERSION')", // reads a server file
+  "pg_ls_dir('.')", // lists the data directory
+  "pg_sleep(30)", // holds the query open
+  "pg_advisory_lock(42)", // a lock that outlives ROLLBACK
+  "current_setting('app.workspace')",
+  "dblink('host=x', 'select 1')",
+  "lo_import('/etc/hosts')",
+  'pg_catalog.set_config(\'role\', \'postgres\', false)',
+  '"set_config"(\'role\', \'postgres\', false)', // a quoted name is still a call
+  "Set_Config ( 'role', 'postgres', false )",
+);
+
+/** A valid read with one disallowed call placed as a column, in the WHERE clause or in a CTE. */
+const readWithCall = fc
+  .tuple(disallowedCall, fc.constantFrom("column", "where", "cte"))
+  .map(([call, at]) =>
+    at === "column"
+      ? `SELECT tier, ${call} AS x FROM subscriptions`
+      : at === "where"
+        ? `SELECT tier FROM subscriptions WHERE ${call} IS NOT NULL`
+        : `WITH t AS (SELECT ${call} AS x) SELECT * FROM t`,
+  );
+
 // ---- properties ------------------------------------------------------------
 
 describe("guardStatement (property)", () => {
@@ -113,6 +144,10 @@ describe("guardStatement (property)", () => {
       fc.property(validRead, nonSelect, gap, (read, extra, sep) => !guardStatement(`${stripEnd(read)};${sep}${extra}`).ok),
       { numRuns: RUNS },
     );
+  });
+
+  test("a read that calls a function outside the allowlist is rejected", () => {
+    fc.assert(fc.property(readWithCall, (sql) => !guardStatement(sql).ok), { numRuns: RUNS });
   });
 
   test("arbitrary text never throws, and anything accepted starts with SELECT or WITH", () => {
@@ -146,6 +181,44 @@ describe("guardStatement (examples)", () => {
       ok: false,
       reason: "forbidden keyword: DELETE",
     });
+  });
+
+  test("the escape tested against Postgres is refused, and named", () => {
+    // In PGlite 0.6.3 this one statement, inside BEGIN READ ONLY with SET LOCAL ROLE, switched
+    // the role to postgres and read a server file. The guard refuses it before it reaches the database.
+    expect(
+      guardStatement(
+        "SELECT set_config('role','postgres',true) r, query_to_xml('select pg_read_file(''PG_VERSION'') v',true,false,'') x",
+      ),
+    ).toEqual({ ok: false, reason: "function not allowed: set_config" });
+    expect(guardStatement("SELECT pg_sleep(30)")).toEqual({ ok: false, reason: "system name: pg_sleep" });
+    expect(guardStatement('SELECT "set_config"(\'role\', \'postgres\', false)')).toEqual({
+      ok: false,
+      reason: "function call through a quoted name",
+    });
+  });
+
+  test("a recursive CTE is refused: unbounded work under a small result", () => {
+    expect(
+      guardStatement("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT max(n) FROM r"),
+    ).toEqual({ ok: false, reason: "forbidden keyword: RECURSIVE" });
+  });
+
+  test("the shapes an analyst's read needs pass", () => {
+    for (const sql of [
+      "SELECT tier, COUNT(*) AS n, SUM(mrr_usd) AS mrr FROM s GROUP BY tier",
+      "SELECT row_number() OVER (PARTITION BY tier ORDER BY mrr_usd DESC) AS rn FROM s",
+      "SELECT count(*) FILTER (WHERE status = 'active') FROM s",
+      "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY mrr_usd) FROM s",
+      "SELECT CAST(mrr_usd AS numeric(12, 2)), mrr_usd::numeric(12, 2) FROM s",
+      "SELECT date_trunc('month', effective_at) AS m, coalesce(nullif(x, 0), 1) FROM s",
+      "SELECT * FROM generate_series(DATE '2025-01-01', DATE '2025-12-01', INTERVAL '1 month') AS g",
+      "SELECT a FROM s WHERE a IN (1, 2) AND EXISTS (SELECT 1 FROM t WHERE t.id = s.id)",
+      "WITH t AS (SELECT 1 AS a) SELECT a FROM t JOIN (SELECT 1 AS b) u ON (a = b)",
+      "SELECT round(sum(price_cents) / 100.0, 2) FROM s",
+    ]) {
+      expect(guardStatement(sql)).toEqual({ ok: true, sql });
+    }
   });
 
   test("text it cannot classify is refused, not guessed", () => {
