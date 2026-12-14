@@ -65,12 +65,10 @@ tests/                  the design rules as tests, one file per concern
 
 episodes/               the written tutorial for each episode
 exercises/              one exercise per episode: brief an agent, then grade its build
-docs/walkthrough/       per-step detail: every file each step changes, and why
 docs/ledger/            the rules each episode establishes
-examples/illustrative/  production configuration the videos show; not deployed or tested
 
 goldens/                the expected output of every build step, checked in CI
-scripts/                the demos, the build-path replay, and the docs checks
+scripts/                the demos and the build-path replay
 ```
 
 Every surface (MCP, HTTP API, CLI) is derived from one file, `packages/core/src/contract.ts`. A test per surface fails if it exposes anything the contract doesn't define.
@@ -139,7 +137,7 @@ You can now ask it: *"What was MRR by tier in January 2026?"*
   <img src="docs/img/e1/hero.png" alt="The analyst answering a question in Claude Desktop" width="600">
 </p>
 
-...And receive the stubbed response. The [episode one tutorial](episodes/e1/README.md#connect-claude-desktop) walks through this end-to-end.
+...And receive the stubbed response. The [episode one tutorial](episodes/e1/README.md#7-connect-claude-desktop) walks through this end-to-end.
 
 This proves that the server is wired up through stdio, but we'll replace the stubs with real data as we implement the roadmap. See the Roadmap section for deets.
 
