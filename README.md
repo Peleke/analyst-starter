@@ -156,28 +156,29 @@ Ran 108 tests across 16 files. 0 fail.
 
 At time of writing, you should see the output above, but the number of tests may change as we move forward.
 
-### Following Along
-
-We've tagged each build step, mapped to episodes, with a tag, e.g.: `path/NN-slug`. 
-
-The command:
-
-```bash
-$ git checkout <tag>
-```
-
-...Puts the repo in the state corresponding to the checkpoint at `<tag>`.
-
-Each tutorial and README will tell you what to check out. Here's the index so far:
-
-| Tag | Episode | What it adds | Run |
-|---|---|---|---|
-| `path/01-contract` | E0 | the `ask` contract (Zod) and 12 months of synthetic data | `bun test` |
-| `path/02-stub` | E0 | the stub agent that replays a recorded answer | `bun run demo:e0` |
-| `path/03-ask-tool` | E1 | the MCP server: one tool, `ask`, over stdio | `bun test` |
-| `path/04-demo` | E1 | the MCP clients | `bun run demo:e1` |
-| `path/05-http-stateless` | E1 | the stateless HTTP transport | `bun run demo:e1:http` |
-| `path/06-tests` | E1 | the rules as tests | `bun test` |
+> [!TIP]
+> **Following Along**
+>
+> We've tagged each build step, mapped to episodes, with a tag, e.g.: `path/NN-slug`.
+>
+> The command:
+>
+> ```bash
+> $ git checkout <tag>
+> ```
+>
+> ...Puts the repo in the state corresponding to the checkpoint at `<tag>`.
+>
+> Each tutorial and README will tell you what to check out. Here's the index so far:
+>
+> | Tag | Episode | What it adds | Run |
+> |---|---|---|---|
+> | `path/01-contract` | E0 | the `ask` contract (Zod) and 12 months of synthetic data | `bun test` |
+> | `path/02-stub` | E0 | the stub agent that replays a recorded answer | `bun run demo:e0` |
+> | `path/03-ask-tool` | E1 | the MCP server: one tool, `ask`, over stdio | `bun test` |
+> | `path/04-demo` | E1 | the MCP clients | `bun run demo:e1` |
+> | `path/05-http-stateless` | E1 | the stateless HTTP transport | `bun run demo:e1:http` |
+> | `path/06-tests` | E1 | the rules as tests | `bun test` |
 
 ## Roadmap
 
