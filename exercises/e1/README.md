@@ -1,4 +1,4 @@
-# Exercise: Brief an Agent to Build the MCP Server
+# Briefing an Agent to Build the MCP Server
 
 ## Overview
 
@@ -16,7 +16,11 @@ Your starting point is `path/02-stub`, the checkpoint just before any of that. I
 
 ## The Task
 
-You'll direct your coding agent to implement the MCP server from the tutorial, working from a brief you write. You don't write the server code yourself. Run the instructions below to get set up.
+You'll direct your coding agent to implement the MCP server from the tutorial, working from a brief you write. In keeping with modern trends, you don't write the server code yourself. 
+
+Run the instructions below to get set up.
+
+---
 
 First, make a separate copy of the repo at the starting point. From the root of this checkout:
 
@@ -25,8 +29,6 @@ git clone --no-tags --single-branch --branch path/02-stub . ../e1-attempt
 cd ../e1-attempt && git switch -c e1-attempt && bun install
 ```
 
-A clone with no later history keeps the reference solution out of your agent's reach. A branch in this checkout wouldn't: your agent could read the later steps through git.
-
 Next, copy the brief template into your attempt. Back in this checkout:
 
 ```sh
@@ -34,21 +36,18 @@ cp exercises/e1/BRIEF.template.md ../e1-attempt/BRIEF.md
 ```
 
 > [!TIP]
-> **Alternatively:** point your agent to [`AGENT.md`](AGENT.md), in this folder, to have it set up the attempt and guide you through the brief. It won't write the brief for you.
+> **Alternatively:** point your agent to [`AGENT.md`](AGENT.md) to have it set up the attempt and guide you through the brief, instead. It won't write the brief for you.
 
 ## Write the Brief
 
-The brief is everything your agent will know about the job. [`BRIEF.template.md`](BRIEF.template.md) gives it a fixed shape, with comments in each section saying what goes there:
-
-- **Context:** what the repo is and what's already in it. Filled in for you.
+The brief is everything your agent will know about the job. We've provided a template in [`BRIEF.template.md`](BRIEF.template.md). The comments indicate what each section should contain. Briefly:
+- **Context:** what the repo is and what's already in it. This is provided.
 - **Goal:** what to build, in a few sentences.
-- **Rules:** the constraints the server must keep. This is the part the grade tests most directly, so state each one plainly.
-- **Interface the tests call:** the names the graded tests import. Filled in for you; leave it as it is, or the tests can't find your agent's code.
-- **Done when:** how your agent can tell it's finished: what it should run, and what it should see.
+- **Rules:** the constraints the server must keep. **This is the part the grade tests most directly**, so state each one clearly.
+- **Interface the tests call:** this is boilerplate for the test runner; **leave it as-is**, or the tests can't find your agent's code.
+- **Done when:** how your agent can tell it's finished. Specify what it should run, and what it should see.
 
-Your agent reads the brief as its task and builds from it. Anything the brief doesn't say, the agent decides for itself, and that's where most failed rules come from.
-
-Don't open [`brief.example.md`](brief.example.md) until you're done. It's the reference brief, and reading it first defeats the exercise.
+Boilerplate is easy for agents to one-shot; we don't care about that. That's why we grade the **rules**/constraints; those reflect design decisions that the agent might make differently, and so they serve as the clearest reflection of our choices versus the agent's. 
 
 ## Let Your Agent Build
 
@@ -58,7 +57,7 @@ Start a fresh agent session in `../e1-attempt`, not in this checkout, and hand i
 Read BRIEF.md and implement it.
 ```
 
-Intervene as you normally would, and keep notes on where you had to. Each intervention points at something the brief didn't say.
+Intervene as you normally would, but _keep notes_ on where you had to. Each intervention might suggest a gap in the brief.
 
 ## Grade
 
@@ -74,7 +73,7 @@ To also get feedback on the brief itself:
 bun run grade e1 --dir ../e1-attempt --brief ../e1-attempt/BRIEF.md
 ```
 
-The tests check behaviour, not how your agent got there. A hand-written JSON Schema that happens to equal the contract's passes the one-contract test, and so does a server that validates in its handler, as long as bad input never reaches the handler. So read the diff as well as the score: a pass can hide a rule your brief never stated.
+The solution is in [`brief.example.md`](brief.example.md) for comparison.
 
 ## How Grading Works
 
@@ -140,15 +139,3 @@ const m = materialize(rules, dir);
 base = m.base;
 source = `reference tests from ${m.tag}, copied into ${join(".grade", rules.episode)}/`;
 ```
-
-### Feedback on the Brief
-
-With `--brief`, you also get feedback on the brief: for each rule, whether your brief states it. The grader asks before it reads anything:
-
-```text
-Read your brief to check which rules you stated? It stays on this machine. [y/N]
-```
-
-Only `y` reads it; any other answer skips the brief and runs the tests. Nothing leaves your machine: the grader makes no network or model calls, and doesn't write the brief anywhere.
-
-This feedback isn't part of the grade. It's a keyword match: for each rule, it looks for a few common phrasings ("stateless", "no session", "any copy of the server"). So it can miss a rule you stated in other words, and it can count a phrase you used to say something else. The phrase lists haven't been checked against real agent runs yet. To get the feedback without running the tests, add `--no-tests`.
