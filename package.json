@@ -18,11 +18,9 @@
     "demo:e1:http": "bun scripts/demo-e1-http.ts",
     "demo:e9": "bun scripts/demo-e9.ts",
     "path": "bun scripts/path.ts",
-    "walkthrough:check": "bun scripts/walkthrough-check.ts",
     "grade": "bun exercises/e1/grade.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "examples:check": "bun scripts/check-examples.ts"
+    "test": "bun test"
   },
   "devDependencies": {
     "@analyst/api": "workspace:*",

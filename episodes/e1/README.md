@@ -1,12 +1,12 @@
 # Build an MCP Server in TypeScript: Your First Tool
 
-[Repo README](../../README.md) · [Walkthrough](../../docs/walkthrough/e1.md) · [Exercise](../../exercises/e1/README.md)
+[Repo README](../../README.md) · [Exercise](../../exercises/e1/README.md)
 
 MCP, the Model Context Protocol, gives an agent a standard way to find and call tools on a server: It bills itself the USB-C for agents and apps.
 
-We use the MCP TypeScript SDK to implement and register our Agent's `ask` tool, using a test fixture to build it out before we've got a proper data plane. Along the way, we'll:
+We use the MCP TypeScript SDK to implement and register our agent's `ask` tool, using a test fixture to build it out before we've got a proper data plane. Along the way, we'll:
 - Manage schemas with Zod
-- Server over both stdio and HTTP
+- Serve over both stdio and HTTP
 - Test behavior from the MCP Inspector
 - Pin behavior with tests
 
@@ -18,22 +18,25 @@ Today, we build the analyst's front door: an MCP server that any AI app or agent
 
 At the end, you can ask Claude Desktop: *"What was MRR by tier in January 2026?"*
 
-...And it'll call `ask`; receive a response containing from the tool containing SQL, rows and freshness; and generate a response for you with the data.
+...And it'll call `ask`; receive a response from the tool containing SQL, rows and freshness; and generate a response for you with the data.
 
 ## Contents
 
 - [Getting Started](#getting-started)
-  - [Clone and Install](#clone-and-install)
-  - [Verify Project Integrity](#verify-project-integrity)
-  - [Ask One Question](#ask-one-question)
-- [List the Server's Tools](#list-the-servers-tools)
-- [Call It From an MCP Client](#call-it-from-an-mcp-client)
-- [Connect Claude Desktop](#connect-claude-desktop)
-- [The Same Server Over HTTP](#the-same-server-over-http)
-- [Proving It: The Rules as Tests](#proving-it-the-rules-as-tests)
-- [Grade a Build Against the Rules](#grade-a-build-against-the-rules)
+  - [1. Clone and Install](#1-clone-and-install)
+  - [2. Verify Project Integrity](#2-verify-project-integrity)
+  - [3. Request Trace & Input/Output Shapes](#3-request-trace--inputoutput-shapes)
+  - [Interlude: Follow Along](#interlude-follow-along)
+- [4. List the Server's Tools](#4-list-the-servers-tools)
+- [5. Inspecting the Server](#5-inspecting-the-server)
+  - [Interlude: Zod & Contracts](#interlude-zod--contracts)
+- [6. Call It From an MCP Client](#6-call-it-from-an-mcp-client)
+- [7. Connect Claude Desktop](#7-connect-claude-desktop)
+  - [Interlude: Installing Claude Desktop](#interlude-installing-claude-desktop)
+- [8. The Same Server Over HTTP](#8-the-same-server-over-http)
+- [9. Proving It: The Rules as Tests](#9-proving-it-the-rules-as-tests)
+- [10. Grade a Build Against the Rules](#10-grade-a-build-against-the-rules)
 - [Summary](#summary)
-- [Test Yourself: Brief an Agent](#test-yourself-brief-an-agent)
 
 ## Getting Started
 
@@ -58,7 +61,7 @@ We'll call you to them as we go.
 
 ![Cloning the repo and running bun install](../../docs/img/setup/01-clone-install.gif)
 
-Start by cloning the starter repo and install its dependencies. 
+Start by cloning the starter repo.
 
 The repo holds the whole project, checkpointed step by step, so you can check out any stage of the build and run it.
 
@@ -77,7 +80,7 @@ You should see:
 
 ```text
 bun install v1.3.6 (d530ed99)
-...
+# snip
 244 packages installed [163.00ms]
 ```
 
@@ -106,12 +109,12 @@ Ran 108 tests across 16 files.
 
 > [!IMPORTANT]
 > Bun runs every file named like `*.test.ts`. Five of them belong to this episode:
-> 
-> - [`tests/capabilities/mcp.test.ts`](../../tests/capabilities/mcp.test.ts): L1
-> - [`tests/mcp-validation.test.ts`](../../tests/mcp-validation.test.ts): L2 and L3
-> - [`tests/mcp-http.test.ts`](../../tests/mcp-http.test.ts): L4
-> - [`tests/transports.test.ts`](../../tests/transports.test.ts): L5
-> - [`tests/capabilities/drift.test.ts`](../../tests/capabilities/drift.test.ts): checks a helper the L1 test uses
+>
+> - [`tests/capabilities/mcp.test.ts`](../../tests/capabilities/mcp.test.ts): rule 1
+> - [`tests/mcp-validation.test.ts`](../../tests/mcp-validation.test.ts): rules 2 and 3
+> - [`tests/mcp-http.test.ts`](../../tests/mcp-http.test.ts): rule 4
+> - [`tests/transports.test.ts`](../../tests/transports.test.ts): rule 5
+> - [`tests/capabilities/drift.test.ts`](../../tests/capabilities/drift.test.ts): checks a helper the rule 1 test uses
 
 ### 3. Request Trace & Input/Output Shapes
 
@@ -127,14 +130,14 @@ Let's ask a question about MRR, and inspect the answer. This way, we can see wha
 bun run demo:e0
 ```
 
-You should see the following (output trimmed):
+You should see the following:
 
 ```text
 $ bun scripts/demo-e0.ts
 question  What was MRR by tier last month?
-...
+# snip
 freshness 2026-02-01T06:00:00Z
-...
+# snip
 answer    Active MRR for 2026-01 was 45,310 USD: Enterprise 22,500, Pro 18,170, Starter 4,640. Over the 12 snapshot months from 2025-02 it rose every month, from 27,930 to 45,310 USD (+62%).
 ```
 
@@ -146,7 +149,7 @@ The full output also prints:
 
 > [!TIP]
 > Every `bun run` command works the same way: Bun looks the name up in the `scripts` section of `package.json` and runs that command. Here, `demo:e0` is `bun scripts/demo-e0.ts`. It calls `runAsk` from [`packages/core/src/ask.ts`](../../packages/core/src/ask.ts), which does three things:
-> 
+>
 > 1. **Validate input:** checks the question against `AskInput`, in the contract ([`packages/core/src/contract.ts`](../../packages/core/src/contract.ts)).
 > 2. **Run the handler:** here, the stub.
 > 3. **Validate output:** checks what the handler returned against `AskOutput`.
@@ -190,7 +193,7 @@ Read again: the standard output from `echo` is fed to the _standard input_ of ou
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | bun run mcp
 ```
 
-You should see one long line (output trimmed):
+You should see one long line:
 
 ```text
 {"result":{"tools":[{"name":"ask","description":"Answer a question about the data, with the SQL, rows and freshness behind it.","inputSchema":{"type":"object", …
@@ -198,12 +201,12 @@ You should see one long line (output trimmed):
 
 That covers the stdio part of the command above. Let's look at what `bun run mcp` actually does.
 
-### 5. Inspecting the Server
+## 5. Inspecting the Server
 
 `bun run mcp` is defined as follows in `package.json`:
 
 ```json
-# snipp
+# snip
 "mcp": "bun apps/mcp/src/stdio.ts",
 ```
 
@@ -247,7 +250,7 @@ This file does three things:
 - Registers one tool, `ask`, with the contract's description and its two Zod schemas, `AskInput` and `AskOutput`.
 - Answers each call through core's `answer`, and returns the result as `structuredContent`, or a contract error as a result marked `isError`.
 
-Nothing we wrote handles `tools/list` explicitly. The SDK does, hydrating the enumeration from its list of registered tools. 
+Nothing we wrote handles `tools/list` explicitly. The SDK does, hydrating the enumeration from its list of registered tools.
 
 ### Interlude: Zod & Contracts
 
@@ -297,7 +300,7 @@ And here's the part of the reply it produced, pretty-printed, with notes:
 }
 ```
 
-`outputSchema` is built the same way from `AskOutput`. 
+`outputSchema` is built the same way from `AskOutput`.
 
 ## 6. Call It From an MCP Client
 
@@ -307,11 +310,11 @@ The previous steps called the server manually. In this step, we'll drive it prog
 
 > [!TIP]
 > First, let's check out the next tag:
-> 
+>
 > ```sh
 > git checkout path/04-demo && bun install
 > ```
-> 
+>
 > This tag adds the MCP clients (`apps/mcp/src/client.ts`) and a demo that uses one (`scripts/demo-e1.ts`).
 
 Now, let's run the demo:
@@ -322,13 +325,13 @@ bun run demo:e1
 
 ![bun run demo:e1: listing the tools, a good call and a bad call](../../docs/img/setup/05-demo-e1.gif)
 
-You should see (trimmed):
+You should see:
 
 ```text
 tools/list → 1 tool(s)
 tools/call ask { question: "What was MRR last month, by usage tier?", chart: "bar" }
   ok=true
-...
+# snip
 tools/call ask { question: "" }   (bad input)
   ok=false  isError text: Input validation error: Invalid arguments for tool ask: question: Too small: expected string to have >=1 characters
 ```
@@ -359,18 +362,18 @@ Each block of output is one round trip:
 
 Pay special attention to the last one. A malformed request from an agent is ordinary traffic: the SDK checks the arguments against `AskInput` and rejects them before our handler runs.
 
-## 6. Connect Claude Desktop
+## 7. Connect Claude Desktop
 
 ![Claude Desktop gets the question, calls the ask tool, and answers from what it returns](../../docs/img/setup/06-desktop.gif)
 
-In this step, you connect the server to Claude Desktop and ask it a question. 
+In this step, you connect the server to Claude Desktop and ask it a question.
 
-You stay on `path/04-demo`; the only new file is Claude Desktop's config. 
+You stay on `path/04-demo`; the only new file is Claude Desktop's config.
 
 > [!IMPORTANT]
-> The steps below for macOS. On Windows, the config file is `%APPDATA%\Claude\claude_desktop_config.json`.
+> The steps below are for macOS. On Windows, the config file is `%APPDATA%\Claude\claude_desktop_config.json`.
 
-### Interlude: Installing Claude Desktop 
+### Interlude: Installing Claude Desktop
 
 First, install Claude Desktop. Download it from [claude.com/download](https://claude.com/download), open the `.dmg`, and drag Claude to Applications.
 
@@ -440,7 +443,7 @@ The main differences between stdio and HTTP transports are summarized below:
 
 > [!TIP]
 > First, let's check out the next tag:
-> 
+>
 > ```sh
 > git checkout path/05-http-stateless && bun install
 > ```
@@ -455,15 +458,15 @@ bun run demo:e1:http
 
 ![bun run demo:e1:http: two copies answering alternating requests](../../docs/img/setup/07-demo-e1-http.gif)
 
-The demo starts two copies of the server, each on its own port. It labels them `pod a` and `pod b`, after the name for one running copy in a cluster. You should see (trimmed):
+The demo starts two copies of the server, each on its own port. It labels them `pod a` and `pod b`, after the name for one running copy in a cluster. You should see:
 
 ```text
 started 2 processes: bun apps/mcp/src/http.ts (pod a, pod b), each on its own port
-...
+# snip
   POST server/discover  → pod a  200  application/json  session: none
   POST tools/call ask   → pod b  200  application/json  session: none
   POST tools/call ask   → pod a  200  application/json  session: none
-...
+# snip
 same payload: yes  sha256 903ad1b8d9244e8436ee7f07fe9ef9dbe96551597ed6ab587fb96605c1952146
 ```
 
@@ -513,7 +516,7 @@ In this step, you run the tests that pin the five rules. A demo shows a rule on 
 > ```sh
 > git checkout path/06-tests && bun install
 > ```
-> 
+>
 > This tag adds five test files and a helper, `tests/capabilities/drift.ts`. Four files pin the rules; the fifth, `drift.test.ts`, checks the helper. No source file changes.
 
 Now, let's run the four rule files:
@@ -545,7 +548,7 @@ Each rule maps to one file:
 
 ## 10. Grade a Build Against the Rules
 
-That covers everything for the MCP server: All that's left is doing it yourself. 
+That covers everything for the MCP server: All that's left is doing it yourself.
 
 We've included an exercise to help: You can find [it here](../../exercises/e1/README.md).
 
@@ -569,15 +572,15 @@ Now, let's run the grader:
 bun run grade e1
 ```
 
-You should see (output trimmed):
+You should see:
 
 ```text
 grade e1: The analyst as an MCP server
-...
+# snip
   using this checkout's own tests
   L1  pass  One contract: the tool's schema is the contract's Zod schema, and nothing else defines it.
         ok    tests/capabilities/mcp.test.ts -t "MCP: "  (3 pass, 0 fail)
-...
+# snip
   ledger tests: 5/5 pass
 ```
 
@@ -588,7 +591,7 @@ The grader:
 
 ### Interpreting the Output
 
-Each ledger row is one rule, `pass` or `FAIL`, with one line per test entry under it:
+Each row is one rule, `pass` or `FAIL`, with one line per test entry under it. `L1` to `L5` are rules 1 to 5:
 
 - **`using this checkout's own tests`:** there was no `--dir`. The exercise adds `--dir` to grade your agent's build instead.
 - **`ok … (3 pass, 0 fail)`:** the file, the `-t` filter it ran with, and the count.

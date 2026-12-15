@@ -15,7 +15,5 @@ jobs:
         run: bun run gen && git diff --exit-code
       - run: bunx tsc --noEmit
       - run: bun test
-      - name: walkthroughs list every file of their steps and the manifest's commands
-        run: bun run walkthrough:check
       - name: every build step replays green and matches its golden
         run: bun run path --check-all

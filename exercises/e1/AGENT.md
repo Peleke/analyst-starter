@@ -39,5 +39,4 @@ The learner writes the brief, and a separate agent session builds the server fro
    bun run grade e1 --dir ../e1-attempt
    ```
 
-   For each rule that failed, ask what in the brief would have stated it. Suggest a `--brief` run only if the learner
-   wants feedback on the brief; the grader asks their consent before reading it.
+   For each rule that failed, ask what in the brief would have stated it.

@@ -16,7 +16,7 @@ Your starting point is `path/02-stub`, the checkpoint just before any of that. I
 
 ## The Task
 
-You'll direct your coding agent to implement the MCP server from the tutorial, working from a brief you write. In keeping with modern trends, you don't write the server code yourself. 
+You'll direct your coding agent to implement the MCP server from the tutorial, working from a brief you write. In keeping with modern trends, you don't write the server code yourself.
 
 Run the instructions below to get set up.
 
@@ -47,7 +47,7 @@ The brief is everything your agent will know about the job. We've provided a tem
 - **Interface the tests call:** this is boilerplate for the test runner; **leave it as-is**, or the tests can't find your agent's code.
 - **Done when:** how your agent can tell it's finished. Specify what it should run, and what it should see.
 
-Boilerplate is easy for agents to one-shot; we don't care about that. That's why we grade the **rules**/constraints; those reflect design decisions that the agent might make differently, and so they serve as the clearest reflection of our choices versus the agent's. 
+Boilerplate is easy for agents to one-shot; we don't care about that. That's why we grade the **rules**/constraints; those reflect design decisions that the agent might make differently, and so they serve as the clearest reflection of our choices versus the agent's.
 
 ## Let Your Agent Build
 
@@ -67,11 +67,7 @@ From this checkout, grade the attempt:
 bun run grade e1 --dir ../e1-attempt
 ```
 
-To also get feedback on the brief itself:
-
-```sh
-bun run grade e1 --dir ../e1-attempt --brief ../e1-attempt/BRIEF.md
-```
+For feedback on your brief, give it to the agent you're already using and ask which of the five rules it states.
 
 The solution is in [`brief.example.md`](brief.example.md) for comparison.
 
