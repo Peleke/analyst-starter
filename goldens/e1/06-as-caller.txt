@@ -3,6 +3,31 @@ $ bun test tests/contract.test.ts tests/mcp-validation.test.ts
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/mcp-validation.test.ts:
+(pass) L2: the SDK validates before the handler runs > {"question":""} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":42} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":"q","chart":"pie"} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":"q","workspace":""} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > a valid call reaches the handler once, with the parsed input (control)
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":""} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":42} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":"q","chart":"pie"} → isError, names chart
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":"q","workspace":""} → isError, names workspace
+(pass) L3: a bad call is a tool result with isError, naming the field > the connection still answers after the bad calls
+
+tests/contract.test.ts:
+(pass) contract > fixture output survives a JSON round trip through the contract
+(pass) contract > input round trip keeps every field
+(pass) contract > invalid inputs are rejected
+(pass) contract > freshness must be an ISO 8601 datetime
+(pass) contract > canonical JSON ignores key order
+(pass) contract > the fixture is labelled synthetic
+(pass) stub handler > returns a chart spec only for bar and line
+(pass) stub handler > runAsk reports one hop per stage
+(pass) stub handler > a handler that breaks the output contract is caught
+
  21 pass
  0 fail
  42 expect() calls

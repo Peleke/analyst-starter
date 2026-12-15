@@ -3,6 +3,11 @@ $ bun test tests/skills.test.ts
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/skills.test.ts:
+(pass) skills > skills/metric exists
+(pass) skills > skills/metric/SKILL.md has valid frontmatter
+(pass) skills > the validator rejects a skill with a required field missing
+
  3 pass
  0 fail
  9 expect() calls

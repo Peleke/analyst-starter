@@ -3,6 +3,39 @@ $ bun test tests/capabilities/mcp.test.ts tests/mcp-validation.test.ts tests/mcp
 bun test v1.3.6 (d530ed99)
 --- stderr
 
+tests/transports.test.ts:
+(pass) stdio = in-process = HTTP: {"question":"What was MRR by tier last month?","chart":"bar"}
+(pass) stdio = in-process = HTTP: {"question":"What was MRR by tier last month?"}
+(pass) stdio = in-process = HTTP: {"question":""}
+(pass) stdio = in-process = HTTP: {"question":"q","chart":"pie"}
+
+tests/mcp-http.test.ts:
+(pass) L4: any copy answers > one client, requests alternating between two servers: both answer, identically
+(pass) L4: any copy answers > no session ID is issued, and each reply is one JSON body
+(pass) L4: any copy answers > GET (the optional SSE stream) is 405 Allow: POST: a stateless server keeps no stream
+(pass) Host and Origin guards, in front of the handler > a Host that isn't localhost is 403 (DNS rebinding)
+(pass) Host and Origin guards, in front of the handler > an Origin that isn't localhost is 403
+(pass) Host and Origin guards, in front of the handler > a localhost Origin passes
+
+tests/mcp-validation.test.ts:
+(pass) L2: the SDK validates before the handler runs > {"question":""} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":42} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":"q","chart":"pie"} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > {"question":"q","workspace":""} never reaches the handler
+(pass) L2: the SDK validates before the handler runs > a valid call reaches the handler once, with the parsed input (control)
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":""} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":42} → isError, names question
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":"q","chart":"pie"} → isError, names chart
+(pass) L3: a bad call is a tool result with isError, naming the field > {"question":"q","workspace":""} → isError, names workspace
+(pass) L3: a bad call is a tool result with isError, naming the field > the connection still answers after the bad calls
+
+tests/capabilities/mcp.test.ts:
+(pass) MCP: tools/list names exactly the contract's capabilities
+(pass) MCP: the listed inputSchema is the JSON Schema of the contract's AskInput
+(pass) MCP: the listed outputSchema is the JSON Schema of the contract's AskOutput
+
  25 pass
  0 fail
  45 expect() calls

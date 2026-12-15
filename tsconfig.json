@@ -13,6 +13,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["packages", "apps", "scripts", "tests"],
+  "include": ["packages", "apps", "scripts", "tests", "exercises"],
   "exclude": ["**/node_modules"]
 }

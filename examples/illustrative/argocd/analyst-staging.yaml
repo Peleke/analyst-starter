@@ -1,0 +1,20 @@
+# Illustrative, for demo purposes: not deployed, run or tested by analyst-starter. See examples/illustrative/README.md.
+# E0: "Everything in Git". Argo CD keeps staging in sync with a deploy repo; a merged PR that changes the path promotes it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: analyst-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/example/analyst-deploy.git
+    targetRevision: main
+    path: environments/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: analyst
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

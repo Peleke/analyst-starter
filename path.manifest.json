@@ -1,5 +1,6 @@
 {
   "masks": [
+    { "pattern": "(\\((?:pass|fail|skip|todo)\\)[^\\n]*?) \\[\\d+(?:\\.\\d+)?m?s\\]", "replace": "$1" },
     { "pattern": "\\[\\d+(?:\\.\\d+)?m?s\\]", "replace": "[<t>]" },
     { "pattern": " +\\d+\\.\\d{3} ms", "replace": " <t> ms" }
   ],

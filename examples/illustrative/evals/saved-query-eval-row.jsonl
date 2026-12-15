@@ -1,0 +1,2 @@
+{"_illustrative": "Illustrative, for demo purposes: not deployed, run or tested by analyst-starter. See examples/illustrative/README.md.", "_e0": "Evals come first; Three eval loops. Each further line is one saved query someone checked, stored as an eval row."}
+{"id": "mrr-by-tier-2026-01", "question": "What was MRR by tier last month?", "workspace": "acme", "expected": {"datasetId": "demo.subscriptions", "grain": "one row per tier per snapshot month", "totals": {"Enterprise": 22500, "Pro": 18170, "Starter": 4640}}, "checked_by": "finance reviewer", "source": "saved query"}
