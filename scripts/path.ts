@@ -77,21 +77,34 @@ function resolveCommits(): Map<string, string> {
   return new Map(found.map((f) => [f.id, f.sha]));
 }
 
-/** One line: steps are linear on HEAD's first-parent line, in manifest order, and each tag points at its step. */
+/**
+ * One line: steps are linear on HEAD's first-parent line, in manifest order, and every step
+ * tag that exists points at its step. Steps resolve from their `Step:` trailers, so a step
+ * with no tag (tags not yet pushed to this clone, e.g. unpublished steps in CI) is checked
+ * without one; a tag on the wrong commit, or two tags for one step, still fails.
+ */
 function ancestry(commits: Map<string, string>): string {
   let prev: string | undefined;
+  const untagged: string[] = [];
   steps.forEach((s, i) => {
     const sha = commits.get(s.id)!;
     const tags = git(["tag", "--list", `${TAG_PREFIX}${nn(i)}-*`], root).split("\n").filter(Boolean);
-    if (tags.length !== 1) throw new Error(`expected one tag ${TAG_PREFIX}${nn(i)}-*, found ${tags.length}`);
-    const tagged = git(["rev-parse", `${tags[0]}^{commit}`], root);
-    if (tagged !== sha) throw new Error(`${tags[0]} points at ${tagged.slice(0, 7)}, step ${s.id} is ${sha.slice(0, 7)}`);
+    if (tags.length > 1) throw new Error(`expected at most one tag ${TAG_PREFIX}${nn(i)}-*, found ${tags.length}`);
+    if (tags.length === 0) untagged.push(nn(i));
+    else {
+      const tagged = git(["rev-parse", `${tags[0]}^{commit}`], root);
+      if (tagged !== sha) throw new Error(`${tags[0]} points at ${tagged.slice(0, 7)}, step ${s.id} is ${sha.slice(0, 7)}`);
+    }
     if (prev && exec(["git", "merge-base", "--is-ancestor", prev, sha], root).code !== 0) {
       throw new Error(`${s.id} does not descend from the previous step`);
     }
     prev = sha;
   });
-  return `ancestry: ${steps.length} steps linear on HEAD's first-parent line in manifest order; tags ${TAG_PREFIX}01..${TAG_PREFIX}${nn(steps.length - 1)} match their Step trailers: ok`;
+  const tagged = steps.length - untagged.length;
+  const tagNote = untagged.length === 0
+    ? `tags ${TAG_PREFIX}01..${TAG_PREFIX}${nn(steps.length - 1)} match their Step trailers`
+    : `${tagged} tags match their Step trailers; no tag for step${untagged.length === 1 ? "" : "s"} ${untagged.join(", ")} (resolved by trailer)`;
+  return `ancestry: ${steps.length} steps linear on HEAD's first-parent line in manifest order; ${tagNote}: ok`;
 }
 
 function mask(text: string, worktree: string): string {
