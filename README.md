@@ -3,7 +3,7 @@
 [![ci](https://github.com/Peleke/analyst-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Peleke/analyst-starter/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-An analyst agent answers biz intel questions against your own data, without touching it yourself. They're a big a deal: Databricks calls it the "next-phase evolution" of agentic BI, claiming  "demand is already there" (https://www.databricks.com/blog/what-is-agentic-bi).
+An analyst agent answers biz intel questions against your own data, without touching it yourself. They're a big a deal: [Databricks calls it](https://www.databricks.com/blog/what-is-agentic-bi) the "next-phase evolution" of agentic BI, claiming  "demand is already there", with over 84% of data decision-makers expecting it to "democratize" BI.
 
 Agentic BI is money you can't sleep on, but there's a lot you can't mess up:
 - **Deployment**: Fast, secure, fault-tolerant MCP. Miss = undiscoverable.
